@@ -32,7 +32,7 @@
 The core of CareFlow is a **LangGraph `StateGraph`** that models the agent workflow as an explicit directed graph of nodes. Each request traverses five nodes in sequence:
 
 1. `memory_retrieval_node` — fetches semantically relevant patient memories from Mem0 before any LLM call.
-2. `supervisor_node` — a GPT-4o router that reads the enriched context and emits a `Command` directing traffic to `information_node` or `booking_node`.
+2. `supervisor_node` — a GPT-4.1 router that reads the enriched context and emits a `Command` directing traffic to `information_node` or `booking_node`.
 3. `information_node` — a `create_react_agent` ReAct loop with availability-query tools.
 4. `booking_node` — a `create_react_agent` ReAct loop with booking, cancellation, and rescheduling tools.
 5. `memory_storage_node` — extracts and writes new facts back to Mem0 after the response is produced.
@@ -49,7 +49,7 @@ Every request starts a **LangSmith trace** that captures the full span tree: sup
 
 ### LangChain — Tool and Prompt Abstractions
 
-Sub-agents are built with **LangChain's `create_react_agent`**, which wraps GPT-4o in a standard ReAct (Reason + Act) loop. Tool definitions (`@tool` decorated functions) are implemented in `tools/appointment_tools.py` and `tools/memory_tools.py`, and bound to the respective agent at construction time. Prompts are managed through a versioned **prompt registry** and activated at runtime without redeployment.
+Sub-agents are built with **LangChain's `create_react_agent`**, which wraps GPT-4.1 in a standard ReAct (Reason + Act) loop. Tool definitions (`@tool` decorated functions) are implemented in `tools/appointment_tools.py` and `tools/memory_tools.py`, and bound to the respective agent at construction time. Prompts are managed through a versioned **prompt registry** and activated at runtime without redeployment.
 
 ### Full Observability Stack
 
@@ -90,7 +90,7 @@ FastAPI  (/execute)
               |
               +── memory_retrieval_node   ← Mem0 semantic search
               |
-              +── supervisor_node         ← GPT-4o intent router
+              +── supervisor_node         ← GPT-4.1 intent router
               |      |            |
               |      ↓            ↓
               +── information_node    booking_node
@@ -114,9 +114,9 @@ FastAPI  (/execute)
 
 | Agent | Model | Responsibility |
 |---|---|---|
-| **Supervisor** | GPT-4o | Intent classification and sub-agent routing |
-| **Information Agent** | GPT-4o | Availability queries, doctor lookup, FAQs |
-| **Booking Agent** | GPT-4o | Book, cancel, and reschedule appointments |
+| **Supervisor** | GPT-4.1 | Intent classification and sub-agent routing |
+| **Information Agent** | GPT-4.1 | Availability queries, doctor lookup, FAQs |
+| **Booking Agent** | GPT-4.1 | Book, cancel, and reschedule appointments |
 
 ---
 
@@ -128,7 +128,7 @@ FastAPI  (/execute)
 |---|---|
 | API framework | FastAPI 0.115 + Uvicorn 0.34 |
 | Agent graph | LangGraph ≥ 1.0 + LangChain ≥ 1.2 |
-| LLM provider | OpenAI GPT-4o via `langchain-openai` |
+| LLM provider | OpenAI GPT-4.1 via `langchain-openai` |
 | Long-term memory | Mem0 + ChromaDB |
 | Observability | LangSmith tracing (v2) |
 | Metrics | In-process thread-safe collector (Prometheus-compatible) |
@@ -270,7 +270,7 @@ Create a `.env` file in the project root:
 ```env
 # --- Required ---
 OPENAI_API_KEY=sk-...
-OPENAI_MODEL=gpt-4o
+OPENAI_MODEL=GPT-4.1
 
 # --- API server ---
 APP_ENV=development
@@ -311,7 +311,7 @@ Open `http://localhost:3000` in your browser.
 | Variable | Default | Description |
 |---|---|---|
 | `OPENAI_API_KEY` | — | OpenAI secret key (required) |
-| `OPENAI_MODEL` | `gpt-4o` | Model name passed to `langchain-openai` |
+| `OPENAI_MODEL` | `GPT-4.1` | Model name passed to `langchain-openai` |
 | `APP_ENV` | `development` | One of `development`, `staging`, `production`, `testing` |
 | `API_HOST` | `127.0.0.1` | Uvicorn bind host |
 | `API_PORT` | `8003` | Uvicorn bind port |
